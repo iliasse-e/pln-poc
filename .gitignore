@@ -1,0 +1,23 @@
+# OS & éditeurs
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.iml
+
+# Secrets / env locaux
+.env
+*.local
+
+# Java / Maven / Gradle
+backend/target/
+backend/.mvn/
+backend/build/
+
+# Node / Angular
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+
+# Volumes locaux
+infra/pgdata/
