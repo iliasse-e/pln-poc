@@ -36,23 +36,26 @@ public class SecurityConfig {
 
     @Bean
     Converter<Jwt, AbstractAuthenticationToken> keycloakJwtAuthenticationConverter() {
-        return jwt -> {
-            Collection<GrantedAuthority> authorities = new ArrayList<>();
-            Object realmAccessClaim = jwt.getClaims().get("realm_access");
-            if (realmAccessClaim instanceof Map<?, ?> realmAccess
-                    && realmAccess.get("roles") instanceof Collection<?> roles) {
-                roles.stream()
-                        .filter(String.class::isInstance)
-                        .map(String.class::cast)
-                        .filter(SUPPORTED_ROLES::contains)
-                        .map(role -> new SimpleGrantedAuthority("ROLE_" + role))
-                        .forEach(authorities::add);
+        return new Converter<Jwt, AbstractAuthenticationToken>() {
+            @Override
+            public AbstractAuthenticationToken convert(Jwt jwt) {
+                Collection<GrantedAuthority> authorities = new ArrayList<>();
+                Object realmAccessClaim = jwt.getClaims().get("realm_access");
+                if (realmAccessClaim instanceof Map<?, ?> realmAccess
+                        && realmAccess.get("roles") instanceof Collection<?> roles) {
+                    roles.stream()
+                            .filter(String.class::isInstance)
+                            .map(String.class::cast)
+                            .filter(SUPPORTED_ROLES::contains)
+                            .map(role -> new SimpleGrantedAuthority("ROLE_" + role))
+                            .forEach(authorities::add);
+                }
+                String principalName = jwt.getClaimAsString("preferred_username");
+                if (principalName == null || principalName.isBlank()) {
+                    principalName = jwt.getSubject();
+                }
+                return new JwtAuthenticationToken(jwt, authorities, principalName);
             }
-            String principalName = jwt.getClaimAsString("preferred_username");
-            if (principalName == null || principalName.isBlank()) {
-                principalName = jwt.getSubject();
-            }
-            return new JwtAuthenticationToken(jwt, authorities, principalName);
         };
     }
 }

@@ -47,14 +47,5 @@ services:
       keycloak:
         condition: service_started
 
-  frontend:
-    build:
-      context: ./frontend
-      dockerfile: Dockerfile
-    ports:
-      - "4200:80"
-    depends_on:
-      - backend
-
 volumes:
   pgdata:
